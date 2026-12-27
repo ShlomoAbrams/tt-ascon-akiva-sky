@@ -76,13 +76,11 @@ package body ascon_pack is                                                      
 
         for i in 0 to 15 loop                                                     -- Process each byte independently.
             if i < ni then                                                        -- Copy only bytes that are really part of the message.
-                r(8*i+7 downto 8*i) := d(127-8*i downto 120-8*i);                 -- Put external byte i at internal byte position i (LSB-first integer form).                    
+                r(8*i+7 downto 8*i) := d(127-8*i downto 120-8*i);                 -- Put external byte i at internal byte position i (LSB-first integer form).
+            elsif add_padding and i = ni then                                     -- Partial/empty last block needs the NIST pad bit.
+                r(8*i+7 downto 8*i) := x"01";                                     -- Append 0x01 in little-endian integer form (Appendix A.2).
             end if;
         end loop;
-
-        if add_padding and ni < 16 then                                           -- Partial/empty last block needs the NIST pad bit.
-            r(8*ni+7 downto 8*ni) := x"01";                                       -- Append 0x01 in little-endian integer form (Appendix A.2).
-        end if;
 
         return r;                                                                 -- Return the converted/padded 128-bit block.
     end function;
@@ -694,11 +692,6 @@ architecture wrapper_ARC of wrapper is                                          
 
     signal write_sync1, write_sync2, write_prev : std_logic := '0';                                      --The Two-Stage Synchronization Mechanism.
     signal read_sync1, read_sync2, read_prev : std_logic := '0';                                         --First sample, second sample, saving the previous value.
-    attribute ASYNC_REG : string;
-    attribute ASYNC_REG of write_sync1 : signal is "TRUE";                                               --Inform Vivado that these signals are for synchronization.
-    attribute ASYNC_REG of write_sync2 : signal is "TRUE";
-    attribute ASYNC_REG of read_sync1 : signal is "TRUE";
-    attribute ASYNC_REG of read_sync2 : signal is "TRUE";
 
     signal ascon_start : std_logic := '0';                                                          --When the wrapper wants to invoke the ASCON core
     signal ascon_ready, ascon_done : std_logic;                                                     --ASCON message to Wrapper: Additional block available / End of operation
@@ -796,10 +789,18 @@ begin
                 if read_sync2 = '1' and read_prev = '0' then                                                     --Watch startup following the two-step synchronization
                     if a <= 15 then
                         idx := a;
-                        reg_output_byte <= reg_data_out(127-8*idx downto 120-8*idx);                             --Reading a byte from DATA_OUT
+                        for i in 0 to 15 loop
+                            if i = idx then
+                                reg_output_byte <= reg_data_out(127-8*i downto 120-8*i);                         --Reading a byte from DATA_OUT
+                            end if;
+                        end loop;
                     elsif a <= 31 then
                         idx := a-16;
-                        reg_output_byte <= reg_tag(127-8*idx downto 120-8*idx);                                  --Read a byte from reg_data_out
+                        for i in 0 to 15 loop
+                            if i = idx then
+                                reg_output_byte <= reg_tag(127-8*i downto 120-8*i);                              --Read a byte from reg_tag
+                            end if;
+                        end loop;
                     elsif a = 49 then                                                                            --Reading the status register
                         status_byte := (others => '0');
                         if state = IDLE and ascon_ready = '1' then
@@ -822,18 +823,30 @@ begin
                         if write_sync2 = '1' and write_prev = '0' then                                    --Watch startup following the two-step synchronization
                             if a <= 15 then
                                 idx := a;
-                                reg_key(127-8*idx downto 120-8*idx) <= DATA_IN;                           --Writing a byte to a key
-                                key_written(idx) <= '1';
+                                for i in 0 to 15 loop
+                                    if i = idx then
+                                        reg_key(127-8*i downto 120-8*i) <= DATA_IN;                       --Writing a byte to a key
+                                        key_written(i) <= '1';
+                                    end if;
+                                end loop;
                             elsif a <= 31 then
                                 idx := a-16;
-                                reg_nonce(127-8*idx downto 120-8*idx) <= DATA_IN;
-                                nonce_written(idx) <= '1';                                                --Writing a byte to a nonce
+                                for i in 0 to 15 loop
+                                    if i = idx then
+                                        reg_nonce(127-8*i downto 120-8*i) <= DATA_IN;
+                                        nonce_written(i) <= '1';                                          --Writing a byte to a nonce
+                                    end if;
+                                end loop;
                             elsif a <= 47 then
                                 idx := a-32;
-                                reg_data_in(127-8*idx downto 120-8*idx) <= DATA_IN;                       --Writing a byte to a DATA_OUT
-                                data_written(idx) <= '1';                                                  
+                                for i in 0 to 15 loop
+                                    if i = idx then
+                                        reg_data_in(127-8*i downto 120-8*i) <= DATA_IN;                   --Writing a byte to DATA_IN
+                                        data_written(i) <= '1';
+                                    end if;
+                                end loop;
                             elsif a = 50 then                                                             --Defining the number of bytes in a block
-                                if DATA_IN(4 downto 0) <= "10000" then                                    --If the number of bits is within the range, then it keeps it.
+                                if unsigned(DATA_IN(4 downto 0)) <= to_unsigned(16, 5) then               --If the number of bytes is within the range, then it keeps it.
                                     block_bytes <= unsigned(DATA_IN(4 downto 0));
                                 else
                                     error_flag <= '1';
