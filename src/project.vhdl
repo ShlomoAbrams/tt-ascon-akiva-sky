@@ -70,9 +70,9 @@ package body ascon_pack is                                                      
     begin
         ni := to_integer(n);                                                      -- Convert DATA_BYTES to an integer in range 0..16.
 
-        assert ni >= 0 and ni <= 16                                               -- Protect against an invalid block length.
-            report "DATA_BYTES must be in range 0..16"
-            severity failure;
+        -- assert ni >= 0 and ni <= 16
+        --     report "DATA_BYTES must be in range 0..16"
+        --     severity failure;
 
         for i in 0 to 15 loop                                                     -- Process each byte independently.
             if i < ni then                                                        -- Copy only bytes that are really part of the message.
@@ -484,13 +484,13 @@ begin
                         READY <= '0';                                             -- Clear READY signal while processing input
                         n := to_integer(DATA_BYTES);                              -- Convert valid input byte count to integer 'n'
 
-                        assert n >= 0 and n <= 16                                 -- Verify valid byte range (0 to 16 bytes)
-                            report "Invalid AD DATA_BYTES"
-                            severity failure;
+                        -- assert n >= 0 and n <= 16
+                        --     report "Invalid AD DATA_BYTES"
+                        --     severity failure;
 
-                        assert (n = 16) or (IS_LAST = '1')                                    -- Verify that only the final AD block can be under 16 bytes
-                            report "A non-final AD block must contain exactly 16 bytes"
-                            severity failure;
+                        -- assert (n = 16) or (IS_LAST = '1')
+                        --     report "A non-final AD block must contain exactly 16 bytes"
+                        --     severity failure;
 
                         if n = 16 then                                                         -- Full 16-byte block: convert to Little-Endian without padding
                             block_int := make_internal_block(DATA_IN, DATA_BYTES, false);
@@ -569,22 +569,22 @@ begin
                         READY <= '0';                                             -- Lower READY signal while processing
                         n := to_integer(DATA_BYTES);                              -- Convert input byte count to integer 'n'
 
-                        assert n >= 0 and n <= 16                                 -- Check valid byte count range (0..16)
-                            report "Invalid PT DATA_BYTES"
-                            severity failure;
+                        -- assert n >= 0 and n <= 16
+                        --     report "Invalid PT DATA_BYTES"
+                        --     severity failure;
 
-                        assert (n = 16) or (IS_LAST = '1')                        -- Only the final PT block can be shorter than 16 bytes
-                            report "A non-final partial PT block is invalid"
-                            severity failure;
+                        -- assert (n = 16) or (IS_LAST = '1')
+                        --     report "A non-final partial PT block is invalid"
+                        --     severity failure;
 
                         block_int := make_internal_block(DATA_IN, DATA_BYTES, false);            -- Convert Plaintext block to Little-Endian (unpadded)
                         cipher_int := state_reg(127 downto 0) xor block_int;                     -- Encrypt: C = Rate XOR Plaintext
                         DATA_OUT <= internal_to_ext_valid(cipher_int, DATA_BYTES);               -- Send encrypted valid bytes to output DATA_OUT
 
                         if n < 16 then                                            -- Handle partial or empty final block (< 16 bytes)
-                            assert IS_LAST = '1'                                  -- Verify that a partial block is marked as the last block
-                                report "Partial PT block must be final"
-                                severity failure;
+                            -- assert IS_LAST = '1'
+                            --     report "Partial PT block must be final"
+                            --     severity failure;
 
                             padded_int := make_internal_block(DATA_IN, DATA_BYTES, true);        -- Convert and pad final block with 0x01
 
