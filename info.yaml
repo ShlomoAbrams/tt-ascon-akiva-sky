@@ -8,8 +8,8 @@ project:
   clock_hz:     50000000       # 50 MHz (matches tt-ascon-sky for apples-to-apples comparison)
 
   # How many tiles your design occupies? A single tile is about 167x108 uM.
-  # Sized at 6x2 to accommodate ~2,300 FFs (can shrink to 4x2 if utilization allows).
-  tiles: "6x2"          # Valid values: 1x1, 1x2, 2x2, 3x2, 4x2, 6x2 or 8x2
+  # Sized at 8x2 (~58% utilization) for clean Sky130 routing of ~2,300 FFs.
+  tiles: "8x2"          # Valid values: 1x1, 1x2, 2x2, 3x2, 4x2, 6x2 or 8x2
 
   # Your top module name must start with "tt_um_".
   top_module:  "tt_um_ascon_akiva"
