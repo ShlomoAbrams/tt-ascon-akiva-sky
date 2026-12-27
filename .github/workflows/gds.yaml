@@ -13,6 +13,9 @@ jobs:
         with:
           submodules: recursive
 
+      - name: Install ghdl
+        run: sudo apt-get update && sudo apt-get install -y ghdl-llvm
+
       - name: Build GDS
         uses: TinyTapeout/tt-gds-action@ttsky26d
         with:
