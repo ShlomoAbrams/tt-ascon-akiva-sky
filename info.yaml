@@ -14,13 +14,8 @@ project:
   # Your top module name must start with "tt_um_".
   top_module:  "tt_um_ascon_akiva"
 
-  # Source files in ./src in VHDL compilation order:
+  # Source files in ./src:
   source_files:
-    - "ascon_pack.vhd"
-    - "ASCON_ROUND.vhd"
-    - "ASCON_PERMUTATION.vhd"
-    - "ASCON_TOP_LEVEL.vhd"
-    - "wrapper_encrypt.vhd"
     - "project.vhdl"
 
 # The pinout of your project. Leave unused pins blank. DO NOT delete or add any pins.
