@@ -1,0 +1,59 @@
+# Tiny Tapeout project information
+project:
+  title:        "ASCON-AEAD128 Basic Encryptor (VHDL Comparison)"
+  author:       "Akiva Cohen / Shlomo Abrams"
+  discord:      ""
+  description:  "Modular VHDL ASCON-AEAD128 (NIST SP 800-232) encryption core wrapped for Tiny Tapeout Sky130 area/timing comparison"
+  language:     "VHDL"
+  clock_hz:     50000000       # 50 MHz (matches tt-ascon-sky for apples-to-apples comparison)
+
+  # How many tiles your design occupies? A single tile is about 167x108 uM.
+  # Sized at 6x2 to accommodate ~2,300 FFs (can shrink to 4x2 if utilization allows).
+  tiles: "6x2"          # Valid values: 1x1, 1x2, 2x2, 3x2, 4x2, 6x2 or 8x2
+
+  # Your top module name must start with "tt_um_".
+  top_module:  "tt_um_ascon_akiva"
+
+  # Source files in ./src in VHDL compilation order:
+  source_files:
+    - "ascon_pack.vhd"
+    - "ASCON_ROUND.vhd"
+    - "ASCON_PERMUTATION.vhd"
+    - "ASCON_TOP_LEVEL.vhd"
+    - "wrapper_encrypt.vhd"
+    - "project.vhdl"
+
+# The pinout of your project. Leave unused pins blank. DO NOT delete or add any pins.
+pinout:
+  # Inputs
+  ui[0]: "data_in[0]"
+  ui[1]: "data_in[1]"
+  ui[2]: "data_in[2]"
+  ui[3]: "data_in[3]"
+  ui[4]: "data_in[4]"
+  ui[5]: "data_in[5]"
+  ui[6]: "data_in[6]"
+  ui[7]: "data_in[7]"
+
+  # Outputs
+  uo[0]: "data_out[0]"
+  uo[1]: "data_out[1]"
+  uo[2]: "data_out[2]"
+  uo[3]: "data_out[3]"
+  uo[4]: "data_out[4]"
+  uo[5]: "data_out[5]"
+  uo[6]: "data_out[6]"
+  uo[7]: "data_out[7]"
+
+  # Bidirectional pins
+  uio[0]: "address[0]"
+  uio[1]: "address[1]"
+  uio[2]: "address[2]"
+  uio[3]: "address[3]"
+  uio[4]: "address[4]"
+  uio[5]: "address[5]"
+  uio[6]: "to_write"
+  uio[7]: "to_read"
+
+# Do not change!
+yaml_version: 6
